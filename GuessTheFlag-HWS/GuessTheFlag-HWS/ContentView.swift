@@ -12,7 +12,11 @@ struct ContentView: View {
     @State private var correctAnswer = Int.random(in: 0...2)
     
     @State private var showingScore = false
+    @State private var showingResetButton = false
     @State private var scoreTitle = ""
+    
+    @State private var questionNumber = 1
+    @State private var score = 0
     
     
     var body: some View {
@@ -23,7 +27,6 @@ struct ContentView: View {
             ], center: .top, startRadius: 200, endRadius: 700).ignoresSafeArea()
             VStack {
                 Spacer()
-                
                 Text("Guess the Flag")
                     .font(.largeTitle.weight(.bold))
                     .foregroundStyle(.white)
@@ -31,6 +34,7 @@ struct ContentView: View {
                 
                 VStack (spacing: 15) {
                     VStack {
+                        Text("Question \(questionNumber)/8") // will need to work
                         Text("Tap the flag of")
                             .foregroundStyle(.secondary)
                             .font(.subheadline.weight(.heavy))
@@ -57,7 +61,7 @@ struct ContentView: View {
                 Spacer()
                 Spacer()
                 
-                Text("Score: ???")
+                Text("Score: \(score)")
                     .foregroundStyle(.white)
                     .font(.title.weight(.bold))
                 
@@ -65,23 +69,47 @@ struct ContentView: View {
             }
             .padding()
         }
+        
         .alert(scoreTitle, isPresented: $showingScore) {
             Button("Continue", action: askQuestion)
         } message: {
-            Text("Your score is ???")
-        }    }
+            Text("Your score is \(score)")
+        }
+        .alert(scoreTitle, isPresented: $showingResetButton) {
+            Button("Reset", action: reset)
+        } message: {
+            Text("Your final score is \(score)")
+        }
+    }
     func flagTapped(_ number: Int) {
         if number == correctAnswer {
+            score += 100
             scoreTitle = "Correct"
+        } else if score <= 0 {
+            score = 0
+            scoreTitle = "Wrong! That's the flag of \(countries[number])"
         } else {
-            scoreTitle = "Wrong"
+            score -= 50
+            scoreTitle = "Wrong! That's the flag of \(countries[number])"
         }
-        showingScore = true
+        
+        if questionNumber == 8 {
+            showingResetButton = true
+            
+        } else {
+            showingScore = true
+            questionNumber += 1
+        }
     }
     
     func askQuestion() {
         countries.shuffle()
         correctAnswer = Int.random(in: 0...2)
+    }
+    
+    func reset() {
+        score = 0
+        questionNumber = 1
     }
 }
 
